@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{_layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"></head>
+<body>
+    <div th:fragment="content">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bolder mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Giỏ hàng của bạn</h2>
+            <a th:href="@{/products}" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i> Tiếp tục mua sắm</a>
+        </div>
+        
+        <!-- Empty State -->
+        <div class="card p-5 border-0 shadow-sm rounded-4 text-center mt-5" th:if="${#lists.isEmpty(cartItems)}">
+            <div class="py-5">
+                <i class="bi bi-cart-x display-1 text-muted opacity-25 mb-4 d-block"></i>
+                <h3 class="fw-bold text-dark">Giỏ hàng đang trống</h3>
+                <p class="text-muted fs-5 mb-4">Chưa có sản phẩm nào trong giỏ hàng của bạn.</p>
+                <a th:href="@{/products}" class="btn btn-primary btn-lg rounded-pill px-5">Khám phá sản phẩm ngay</a>
+            </div>
+        </div>
+
+        <!-- Cart Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden" th:unless="${#lists.isEmpty(cartItems)}">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted">
+                    <tr>
+                        <th width="50" class="text-center py-3 border-0">#</th>
+                        <th class="py-3 border-0">Sản phẩm</th>
+                        <th width="150" class="py-3 border-0 text-end">Đơn giá</th>
+                        <th width="160" class="py-3 border-0 text-center">Số lượng</th>
+                        <th width="180" class="py-3 border-0 text-end">Thành tiền</th>
+                        <th width="80" class="py-3 border-0 text-center">Xóa</th>
+                    </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                    <tr th:each="item, stat : ${cartItems}">
+                        <td class="text-center text-muted" th:text="${stat.count}"></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-light rounded p-2 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <img th:if="${item.product.image != null and !item.product.image.isEmpty()}" 
+                                         th:src="${item.product.image}" class="w-100 h-100 object-fit-contain mix-blend-multiply">
+                                    <i th:unless="${item.product.image != null and !item.product.image.isEmpty()}" 
+                                       class="bi bi-image fs-4 text-muted"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-dark" th:text="${item.product.name}"></h6>
+                                    <span class="badge bg-light text-muted fw-normal border" th:text="${item.product.category.name}"></span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end fw-medium text-dark" th:text="${#numbers.formatInteger(item.product.price, 0, 'POINT')} + ' đ'"></td>
+                        <td>
+                            <form th:action="@{/cart/update/{id}(id=${item.product.id})}" method="post" class="d-flex justify-content-center m-0">
+                                <div class="input-group input-group-sm rounded-pill overflow-hidden border bg-light" style="width: 110px;">
+                                    <input type="number" name="quantity" th:value="${item.quantity}" min="1" class="form-control text-center bg-transparent border-0 fw-bold px-1">
+                                    <button class="btn btn-light text-primary border-start" type="submit" title="Cập nhật"><i class="bi bi-arrow-repeat"></i></button>
+                                </div>
+                            </form>
+                        </td>
+                        <td class="text-end fw-bold fs-5 text-primary" th:text="${#numbers.formatInteger(item.product.price * item.quantity, 0, 'POINT')} + ' đ'"></td>
+                        <td class="text-center">
+                            <a th:href="@{/cart/remove/{id}(id=${item.product.id})}" class="btn btn-light text-danger btn-sm rounded-circle shadow-sm" style="width: 32px; height: 32px;" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card-footer bg-white p-4 border-top">
+                <div class="row align-items-center">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <a th:href="@{/cart/clear}" class="text-danger text-decoration-none fw-medium" onclick="return confirm('Bạn muốn xóa trắng giỏ hàng không?')"><i class="bi bi-trash3 me-1"></i> Làm trống giỏ hàng</a>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-4 mb-3" style="background-color: #f8fafc;">
+                            <span class="text-muted fs-5 fw-medium">Tổng thanh toán:</span>
+                            <h3 class="mb-0 fw-bold text-primary" th:text="${#numbers.formatInteger(totalPrice, 0, 'POINT')} + ' đ'"></h3>
+                        </div>
+                        <a th:href="@{/checkout}" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm d-flex justify-content-center align-items-center text-white">
+                            Tiến hành Thanh toán <i class="bi bi-arrow-right-circle ms-2 mt-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</body>
+</html>
